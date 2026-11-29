@@ -1,0 +1,296 @@
+# tokaEconomy English language file (en-US). Keys, arguments and colours match zh-TW.yml.
+cmd:
+  balance:
+    usage: "/balance [player] [currency]"
+  pay:
+    usage: "/pay <player> <amount> [currency]"
+  exchange:
+    usage: "/exchange <from currency> <to currency> <amount>"
+  economy:
+    usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan|help>"
+    legacy:
+      usage: "/economy legacy <list [page]|claim <name> <player>|drop <name>>"
+    give:
+      usage: "/economy give <player> <amount> [currency]"
+    take:
+      usage: "/economy take <player> <amount> [currency]"
+    set:
+      usage: "/economy set <player> <amount> [currency]"
+help:
+  balance:
+    - "§6=== §f§l/balance View balance§r §6==="
+    - "§e/balance §7- §bOpen the wallet window: balance, transfer, exchange, ranking, history"
+    - "§e/balance <player> [currency] §7- §bShow a balance as text; others need tokaEconomy.see"
+    - "§e/balance help §7- §bShow this help"
+  pay:
+    - "§6=== §f§l/pay Transfer§r §6==="
+    - "§e/pay <player> <amount> [currency] §7- §bSend money to a player; the main currency if none is given"
+    - "§7The sender pays the fee on top of the amount; see fee and fee-rules in config.yml"
+    - "§e/pay help §7- §bShow this help"
+  exchange:
+    - "§6=== §f§l/exchange Exchange§r §6==="
+    - "§e/exchange §7- §bList the available rates"
+    - "§e/exchange <from currency> <to currency> <amount> §7- §bExchange at the rate; the result is rounded down"
+    - "§e/exchange help §7- §bShow this help"
+  economy:
+    - "§6=== §f§lEconomy commands§r §6=== §7(<required>, [optional])"
+    - "§e/balance [player] [currency] §7- §bView balance"
+    - "§e/pay <player> <amount> [currency] §7- §bSend money"
+    - "§e/exchange <from currency> <to currency> <amount> §7- §bExchange currency"
+    - "§e/economy top [currency] [page] §7- §bRanking"
+    - "§bViewing and records (admins):"
+    - "§e/economy see [player] [currency] §7- §bView a balance; others need tokaEconomy.see"
+    - "§e/economy ledger [player] [page] §7- §bTransaction history"
+    - "§e/economy rates §7- §bList the rates"
+    - "§e/economy menu §7- §bOpen the management window"
+    - "§bChanging balances (admins):"
+    - "§e/economy give <player> <amount> [currency] §7- §bGive"
+    - "§e/economy take <player> <amount> [currency] §7- §bTake"
+    - "§e/economy set <player> <amount> [currency] §7- §bSet the balance"
+    - "§bMaintenance (admins):"
+    - "§e/economy reload §7- §bRead config.yml and language files again"
+    - "§e/economy vacuum §7- §bRemove expired records now"
+    - "§bOld name accounts (admins):"
+    - "§e/economy legacy list [page] §7- §bList unclaimed old name accounts"
+    - "§e/economy legacy claim <name> <player> §7- §bForce an old balance into a player account (recorded)"
+    - "§e/economy legacy drop <name> §7- §bDelete an old account without giving it to anyone"
+    - "§bPlan display (admins):"
+    - "§e/economy plan status §7- §bPlan display settings"
+    - "§e/economy plan mode <auto|enable|disable> §7- §bSet the Plan display mode"
+    - "§e/economy plan fields <all|none|fields...> §7- §bFields to show (account, balance.<currency>)"
+    - "§bCompatible commands (when compat-commands is on in config.yml):"
+    - "§7/bal /money /topmoney /seemoney /givemoney /takemoney /setmoney"
+msg:
+  balance:
+    self: "§6=== §f§lYour balance§r §6==="
+    other: "§6=== §f§lBalance of ${0}§r §6==="
+    line: "§b${0}: §a${1}"
+  pay:
+    sent: "§bSent §a${0}§b to §a${1}§b, balance §a${3}"
+    sentFee: "§bSent §a${0}§b to §a${1}§b, fee §a${2}§b, balance §a${3}"
+    received: "§a${1}§b sent you §a${0}"
+  exchange:
+    none: "§bNo exchange rate is set"
+    done: "§bExchanged §a${0}§b for §a${1}§b, balance §a${2}§b, §a${3}"
+  admin:
+    give: "§bGave §a${0}§b: §a${1}§b, balance §a${2}"
+    take: "§bTook from §a${0}§b: §a${1}§b, balance §a${2}"
+    set: "§bSet the balance of §a${0}§b to §a${1}"
+  ledger:
+    header: "§6=== §f§lTransactions§r §6=== §7${0} records"
+    line: "§7${0} §b${1} §7→ §b${2} §a${3} §7${4} (${5})"
+    empty: "§bNo transactions"
+  rates:
+    header: "§6=== §f§lExchange rates§r §6==="
+    line: "§b1 ${0} = §a${2}§b ${1}"
+  top:
+    header: "§6=== §f§l${0} ranking§r §6==="
+    line: "§7${0}. §b${1} §a${2}"
+    empty: "§bNobody holds this currency yet"
+  reload:
+    ok: "§aSettings reloaded"
+  window:
+    cancelled: "§bCancelled"
+  legacy:
+    header: "§6=== §f§lOld name accounts§r §6=== §7${0} records"
+    line: "§a${0} §7- §b${1} §7(${2})"
+    empty: "§bNo unclaimed old name accounts"
+    joined: "§bOld balance merged: §a${0}"
+    claimed: "§bMerged old account §a${0}§b into §a${1}§b: §a${2}"
+    dropped: "§bDeleted old account §a${0}"
+  vacuum:
+    started: "§bCleaning transaction records"
+    done: "§bRemoved §a${0}§b records"
+err:
+  playerOnly: "§cOnly players in game can use this command"
+  noPermission: "§cYou do not have permission to use this command"
+  noSee: "§cOnly admins can view other players' balances"
+  usage: "§cUsage: §e${0}"
+  player:
+    notFound: "§cPlayer §a${0}§c not found"
+  noAccount: "§c${0} has no account"
+  amount: "§cThe amount must be a whole number above 0"
+  currency: "§cThere is no currency §a${0}§c; available: §a${1}"
+  insufficient: "§cNot enough money: §a${0}§c needed, you have §a${1}"
+  overflow: "§cThe amount is too large for the balance"
+  self: "§cYou cannot send money to yourself"
+  noRate: "§cThere is no rate for §a${0}"
+  unavailable: "§cThe economy service is not available"
+  reload: "§cInvalid settings, keeping the old ones: ${0}"
+  vacuum: "§cCleanup failed; see the console log"
+  legacy:
+    notFound: "§cNo old name account called §a${0}"
+    name: "§cThe name cannot be empty, over 100 characters or contain control characters"
+ui:
+  prefix: "§7[Economy]§r "
+  page:
+    footer: "§7Page §a${0}§7/§a${1}§7; use §e${2} <page>§7 to turn"
+    title: "${0} (${1}/${2})"
+  sidebar:
+    money: "§b[${0}]${1}§r"
+    coin: "§e[${0}]${1}§r"
+    other: "§a[${0}]${1}§r"
+  common:
+    cancel: "§cCancel"
+  button:
+    back: "Back"
+    prevPage: "Previous"
+    nextPage: "Next"
+    options: "Search / sort / page size"
+    close: "§cClose"
+    transfer: "Transfer"
+    exchange: "Exchange"
+    top: "Ranking"
+    ledger: "History"
+  options:
+    title: "List options"
+    hint: "${0} items; leave the keyword empty to show all."
+    query: "Keyword"
+    queryHint: "Part of the text"
+    sort: "Sort by"
+    sortDefault: "Default order"
+    sortName: "Text"
+    perPage: "Items per page"
+  search:
+    none: "Nothing contains '${0}'; use the options at the bottom to search again"
+  balance:
+    title: "My wallet"
+    prompt: "${0}"
+  transfer:
+    players:
+      title: "Send to"
+      hint: ""
+      empty: "No other player is online; use /pay for offline players"
+    form:
+      title: "Send to ${0}"
+      label: "Send to ${0}; the fee is extra and shown before confirming"
+      amount: "Amount (whole number)"
+      amountHint: "For example 1000"
+      currency: "Currency"
+    confirm:
+      title: "Confirm transfer"
+      content: "To: ${0}\nAmount: ${1}\nFee: ${2}\nTotal paid: ${3}\nBalance after: ${4}"
+      accept: "Send"
+    offline:
+      item: "Enter an offline player's name"
+      title: "Offline player"
+      label: "Enter the player's name"
+      name: "Player name"
+      nameHint: "For example Steve"
+  exchange:
+    pairs:
+      title: "Exchange"
+      hint: ""
+      empty: "No exchange rate is available"
+    pair: "${0} → ${1}  (1 : ${2})"
+    form:
+      title: "Exchange"
+      label: "${0} → ${1}, rate 1 : ${2}\nYou hold ${3}\nThe result is rounded down"
+      amount: "Amount of ${0} to exchange (whole number)"
+      amountHint: "For example 1000"
+    confirm:
+      title: "Confirm exchange"
+      content: "Pay: ${0}\nReceive: ${1}\nBalance after: ${2}"
+      accept: "Exchange"
+  top:
+    currencies:
+      title: "Ranking"
+      prompt: ""
+    list:
+      title: "${0} ranking"
+      hint: "Your rank: ${0}"
+      empty: "Nobody holds this currency yet"
+    row: "${0} ${1} rank ${2}"
+    self: "${0} ${1} rank ${2} (you)"
+    rank: "Rank ${0}"
+    unranked: "Not ranked"
+  ledger:
+    title: "History"
+    hint: "Last ${0} records (only yours)"
+    empty: "No transactions yet"
+    sortNew: "Newest first"
+    sortOld: "Oldest first"
+    out: "${0} ${1} -${2} → ${3}"
+    in: "${0} ${1} +${2} ← ${3}"
+  admin:
+    title: "Economy management"
+    prompt: ""
+    button:
+      adjust: "Change a balance"
+      see: "View a balance"
+      ledger: "Player history"
+      rates: "Rates"
+      reload: "Reload settings"
+    kind:
+      give: "Give"
+      take: "Take"
+      set: "Set to"
+    pick:
+      title: "Choose a player"
+      hint: "Search to shorten the online list; type the name of an offline player"
+      search: "Search online players"
+      searchHint: "Part of a name"
+      online: "Online player"
+      none: "(none)"
+      offline: "Offline player name"
+      offlineHint: "Used first when filled in"
+      missing: "§cChoose or enter a player"
+    adjust:
+      title: "Change ${0}"
+      label: "Player: ${0}"
+      action: "Action"
+      currency: "Currency"
+      amount: "Amount (whole number)"
+      amountHint: "For example 1000"
+    confirm:
+      title: "Confirm change"
+      content: "Action: ${0}\nPlayer: ${1}\nAmount: ${2}"
+      accept: "Confirm"
+    ledger:
+      title: "History of ${0}"
+    rates:
+      title: "Rates"
+    reload:
+      title: "Reload"
+      content: "Read config.yml and language files again?"
+      accept: "Reload"
+log:
+  ready: "§bEconomy started: §a${0} §bcurrencies, §a${1} §brecords"
+  configInvalid: "§cconfig.yml is invalid; plugin disabled: ${0}"
+  storeFailed: "§cThe database cannot be opened or written"
+  writeFailed: "§cBackground write failed; balances in memory are updated but not saved"
+  cleanupFailed: "§eCleaning transaction records failed"
+  cleanupDone: "§bRemoved §a${0} §bexpired records"
+  legacyPending: "§b§a${0} §bold name accounts still wait for their players to join"
+  legacyClaimed: "§bOld account §a${0} §bmerged into §a${1}§b: ${2}"
+  legacyHeldBalance: "§eOld account §a${0} §enot merged into §a${1}§e: it already has a balance"
+  legacyHeldConflict: "§eOld account §a${0} §enot merged into §a${1}§e: name conflict"
+  profilesUnavailable: "§eCannot reach tokaProfiles: §a${0}"
+  drainTimeout: "§eTimed out waiting for writes at shutdown (10 seconds); some changes may not be saved"
+  reloaded: "§bSettings reloaded: §a${0} §bcurrencies"
+  commandSkipped: "§eCommand /${0} is already used by ${1}; not registered"
+status:
+  system: "System"
+  reason:
+    transfer: "transfer"
+    fee: "fee"
+    exchange-out: "exchanged out"
+    exchange-in: "exchanged in"
+    initial: "starting balance"
+    give: "given"
+    take: "taken"
+    set: "set"
+    api: "other plugin"
+    legacy-claim: "old account merged"
+plan:
+  missing: 'Plan was requested but is not ready; /${0} plan mode auto detects it automatically.'
+  detected: 'Plan detected, current mode ${0}; /${1} plan status shows the settings.'
+  configureFailed: 'Plan setup not completed: ${0}.'
+  noPermission: '§cYou do not have permission to manage the Plan display.'
+  configured: '§aPlan settings saved; /${0} plan status to view.'
+  usage: '§e/${0} plan status | mode <auto|enable|disable> | fields <all|none|fields...>'
+  account: 'Has an economy account'
+  balance: '${0} balance'
+  ready: 'Plan economy information enabled.'
+  unsupported: 'Plan has no DataExtension Builder API; economy information skipped.'
+  unavailable: 'Plan economy information unavailable: ${0}'
