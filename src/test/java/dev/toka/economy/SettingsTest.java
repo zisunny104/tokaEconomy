@@ -21,7 +21,7 @@ public class SettingsTest {
         assertEquals(365, s.keepDays());
         assertEquals(200000, s.maxRows());
         assertTrue(s.compatCommands());
-        assertEquals(2, s.rates().size());
+        assertTrue(Settings.parse(TestSupport.shippedConfig()).rates().isEmpty());
     }
 
     @Test

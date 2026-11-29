@@ -16,7 +16,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.*;
 
-/** Shared helpers: the default config, a movable clock and a store in memory that keeps the batches. */
+/** Shared helpers: the default config (with sample exchange rates), a movable clock and a store in memory that keeps the batches. */
 final class TestSupport {
     private TestSupport() {
     }
@@ -57,7 +57,14 @@ final class TestSupport {
         }
     }
 
+    /** The shipped config opens no exchange, so the tests add these rates. */
     static Map<String, Object> defaultConfig() throws IOException {
+        Map<String, Object> config = shippedConfig();
+        config.put("exchange", config("rates: {money: {coin: 0.01}, coin: {money: 90}}"));
+        return config;
+    }
+
+    static Map<String, Object> shippedConfig() throws IOException {
         try (InputStream in = TestSupport.class.getClassLoader().getResourceAsStream("config.yml")) {
             return config(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }

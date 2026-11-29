@@ -80,7 +80,7 @@
 | `fee.rate` | `1` | 轉帳手續費百分比 |
 | `fee.min` | `10` | 手續費最低額 |
 | `fee-rules` | 空 | 手續費規則，見下 |
-| `exchange.rates.<來源>.<目標>` | `money→coin 0.01`、`coin→money 90` | 匯率，所得 = 金額 × 匯率，捨去 |
+| `exchange.rates.<來源>.<目標>` | 空（不開放兌換） | 匯率，所得 = 金額 × 匯率，捨去 |
 | `ledger.keep-days` | `365` | 交易紀錄保留天數，0 不限 |
 | `ledger.max-rows` | `200000` | 交易紀錄最多筆數，0 不限 |
 
