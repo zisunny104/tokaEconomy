@@ -2,7 +2,9 @@
 
 多貨幣餘額、轉帳、兌換、排行榜與交易紀錄。輸入 `/balance` 開啟錢包選單；管理員可調整餘額及管理舊名稱帳戶。
 
-需要 Java 21。tokaProfiles 的名稱對應尚未接入，目前使用線上玩家、已有帳戶及背景查詢的伺服器玩家檔。
+[English](#english)
+
+玩家名稱查詢使用線上玩家、已有帳戶與伺服器玩家檔。
 
 - 帳戶以 UUID 為準，金額一律是整數 `long`，資料存在 `storage/sqlite`。
 - 餘額先在記憶體更新，由單一背景執行緒存檔；關閉伺服器時最多等 10 秒寫完。
@@ -122,7 +124,7 @@
 | `available()` | 經濟服務是否在運作 |
 | `createAccount(UUID, String name)` | 建立帳戶（已存在則只更新名稱）；玩家登入時自動建立 |
 | `hasAccount(UUID)` | 帳戶是否存在 |
-| `resolve(String name)` | 名稱轉 UUID：線上玩家、已有帳戶者；不讀磁碟，tokaProfiles 尚未接入 |
+| `resolve(String name)` | 名稱轉 UUID：線上玩家、已有帳戶者；不讀磁碟 |
 | `resolveAsync(String name, Consumer<Optional<UUID>>)` | 同上，再加伺服器玩家檔（背景查詢，主執行緒回呼） |
 | `nameOf(UUID)` | 顯示用名稱 |
 | `balance(id, 貨幣)` | 餘額在 `Result.balance()` |
@@ -144,26 +146,16 @@ Result r = Economy.transfer(from, to, "money", 500, Cause.of("shop-buy", "myPlug
 if (!r.ok()) { /* r.status() */ }
 ```
 
-授權：MIT。
 
-### Plan 選用整合
+### Plan 整合
 
-向 Plan DataExtension 提供玩家頁面摘要，預設 `plan.mode: auto`、`plan.fields: all`；可改成 `none` 或指定 `account`、`balance.<貨幣代碼>`。Plan 網頁的資料閱覽權限由 Plan 管理，請先確認誰可查看玩家頁面。
+在 Plan 玩家頁面顯示帳戶與各貨幣餘額（欄位 `account`、`balance.<貨幣代碼>`），欄位文字在語系檔 `plan` 區塊。不提供舊名稱資料、交易對象或交易明細；數值僅供展示，不作結算依據。Plan 缺少或停用不影響經濟功能。
 
-使用官方 `com.djrapitops:plan-api` 作 provided 依賴（不打包 Plan）。執行時檢查 `DATA_EXTENSION_BUILDER_API`；Plan 缺少、停用或不相容不影響經濟功能。支援 Plan 啟用/停用事件，以及 `/economy reload` 重新註冊。Plan 自身停用這個擴充時尊重其設定。
+模式 `plan.mode`：`auto`（預設，偵測到可用的 Plan 即啟用）、`enable`（未就緒時提示）、`disable`（不提供資料）。欄位 `plan.fields`：`all`（預設）、`none` 或指定欄位。
 
-Provider 在 Plan 背景執行緒僅使用執行緒安全的記憶體查詢，產生不可變 `Snapshot`；不讀取世界、玩家物件或資料庫，不建立帳戶、不改餘額。讀取跨幣別期間有交易時可能反映不同瞬間，此展示不作財務結算依據。沒有公開 UUID/名稱對照、舊名資料、交易對象或交易明細。
+管理指令：`/economy plan status`、`/economy plan mode <auto|enable|disable>`、`/economy plan fields <all|none|欄位...>`，變更即時套用並寫回設定。API（主執行緒）：`planStatusJson()`、`configurePlan(String mode, String[] fields)`，null 表示沿用。
 
-欄位名稱與整合訊息在 `lang/zh-TW.yml` 的 `plan` 區塊，由 tokaI18n 載入。Plan 使用欄位文字作資料識別，因此調整翻譯或關閉欄位只停止後續收集，Plan 已保存的舊欄位/餘額不會自動刪除，須在 Plan 管理並確認保留政策。
-
-
-### Plan 模式與管理指令
-
-預設 `plan.mode: auto`、`plan.fields: all`。`auto` 偵測到可用 Plan 就啟用；`enable` 未就緒時提示；`disable` 一定不發布。all 僅包含本插件核准的摘要欄位，沒有憑證、Discord ID 或私人座標。
-
-管理員可用 `/economy plan status`、`/economy plan mode <auto|enable|disable>`、`/economy plan fields <all|none|欄位...>`；變更保存設定且即時套用，保留其他設定及註解。舊 `plan.enabled`／逐項布林仍相容，明確設定的新 mode／fields 優先。
-
-API（主執行緒）：`planStatusJson()`、`configurePlan(String mode, String[] fields)`；null 表示該項沿用。
+停用欄位或修改欄位文字不會刪除 Plan 已保存的資料；資料保留與閱覽權限由 Plan 管理。
 
 ### 可重試的獎勵入帳
 
@@ -178,3 +170,74 @@ depositOnce 使用來源、玩家 UUID 與 operation ID 去重；回傳成功前
 兩個 API 的 Future 成功才表示已確認保存；儲存錯誤時結果可能尚未確認，請保留原 operation ID 重試。記憶體餘額可能已變動，不可用即時餘額判斷交易是否完成。回傳收據餘額是該筆操作當時的餘額。回呼可能在背景執行緒，操作世界須回到主執行緒。
 
 Land 與 Economy 不是同一份原子交易。Land 仍須先保存交易 journal、固定購地金額與 operation ID，再扣款、保存領地並記錄完成；失敗則記錄待補償並重試，重啟時恢復。價格由 tokaLand 的 pricing 設定計算，折扣與稅務由 tokaRegions 提供。不可在未確認扣款結果時另建新交易，也不可清除收據或降版後重試。插件 API 的 source 不是身分驗證憑證。
+
+## 依賴
+
+### 必要
+
+| 項目 | 用途 |
+| --- | --- |
+| Nukkit | 伺服器核心 |
+
+### 選用
+
+| 項目 | 用途 |
+| --- | --- |
+| tokaDisplay | 側邊欄顯示餘額 |
+| tokaProfiles | 舊名稱帳戶對應玩家 |
+| Plan | 統計展示 |
+
+jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
+
+Java 版本見 `pom.xml`。建置：`build.ps1`。
+
+## 授權
+
+以 [GNU General Public License v3.0](LICENSE) 授權。
+
+Copyright © zisunny104 與貢獻者。
+
+---
+
+# English
+
+Multi-currency economy for Nukkit: balances, transfers with fees, exchange, rankings and a transaction ledger. Accounts are keyed by UUID and amounts are integers.
+
+Set `language: en-US` in `config.yml` for English in-game text.
+
+| Command | Purpose | Permission |
+|---|---|---|
+| `/balance [player] [currency]` | Wallet window or balance | `tokaEconomy.balance`; others need `tokaEconomy.see` |
+| `/pay <player> <amount> [currency]` | Transfer | `tokaEconomy.pay` |
+| `/exchange <from> <to> <amount>` | Exchange at configured rates | `tokaEconomy.exchange` |
+| `/economy top [currency] [page]` | Ranking | `tokaEconomy.top` |
+| `/economy give\|take\|set <player> <amount> [currency]` | Adjust balances | `tokaEconomy.admin` |
+| `/economy ledger`, `rates`, `reload`, `vacuum`, `legacy` | Administration | `tokaEconomy.admin` |
+
+Currencies, fees and exchange rates are set in `config.yml`. Other plugins use the static entry `dev.toka.economy.Economy` on the main thread:
+
+```java
+Result r = Economy.transfer(from, to, "money", 500, Cause.of("shop-buy", "myPlugin"));
+```
+
+## Dependencies
+
+**Required**
+
+| Item | Used for |
+|---|---|
+| Nukkit | Server core |
+
+**Optional**
+
+| Item | Used for |
+|---|---|
+| tokaDisplay | Balance in the sidebar |
+| tokaProfiles | Matching legacy name accounts to players |
+| Plan | Statistics |
+
+Bundled libraries are listed in the Chinese section above. Java version: see `pom.xml`. Build: `build.ps1`.
+
+## License
+
+[GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
