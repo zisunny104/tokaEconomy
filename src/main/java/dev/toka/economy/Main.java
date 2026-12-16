@@ -64,6 +64,7 @@ public final class Main extends PluginBase implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         messages = new Messages(getClass().getClassLoader(), getDataFolder().toPath(), getConfig().getString("language", "zh-TW"), line -> getLogger().warning(line));
+        registerCommand("balance", "tokaEconomy.balance", messages.text("registration.balance.description"), messages.text("registration.balance.usage")); registerCommand("pay", "tokaEconomy.pay", messages.text("registration.pay.description"), messages.text("registration.pay.usage")); registerCommand("exchange", "tokaEconomy.exchange", messages.text("registration.exchange.description"), messages.text("registration.exchange.usage")); registerCommand("economy", "tokaEconomy.use", messages.text("registration.economy.description"), messages.text("registration.economy.usage"), "eco");
         try {
             Settings settings = Settings.parse(getConfig().getAll());
             persist = DocPersist.open(getDataFolder().toPath().resolve("storage").resolve("sqlite"),
@@ -116,26 +117,26 @@ public final class Main extends PluginBase implements Listener {
         CommandParameter amount = CommandParameter.newType("金額", CommandParamType.INT);
         suggest("balance",
                 new CommandParameter[]{CommandParameter.newType("玩家", true, CommandParamType.TARGET), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"})});
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"}))});
         suggest("pay",
                 new CommandParameter[]{player, amount, CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"})});
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"}))});
         suggest("exchange",
                 new CommandParameter[]{CommandParameter.newEnum("來源貨幣", new CommandEnum("economyFrom", codes)), CommandParameter.newEnum("目標貨幣", new CommandEnum("economyTo", codes)), amount},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"})});
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"}))});
         suggest("economy",
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"reload", "vacuum", "rates", "menu"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"help"}), CommandParameter.newType("頁", true, CommandParamType.STRING)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"top"}), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes)), page},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"ledger"}), CommandParameter.newType("玩家", true, CommandParamType.TARGET), page},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"see"}), CommandParameter.newType("玩家", true, CommandParamType.TARGET), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"give", "take", "set"}), player, amount, CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"legacy"}), CommandParameter.newEnum("交接", new String[]{"list"}), page},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"legacy"}), CommandParameter.newEnum("交接", new String[]{"claim"}), CommandParameter.newType("舊名稱", CommandParamType.STRING), player},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"legacy"}), CommandParameter.newEnum("交接", new String[]{"drop"}), CommandParameter.newType("舊名稱", CommandParamType.STRING)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"plan"}), CommandParameter.newEnum("Plan動作", new String[]{"status"})},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"plan"}), CommandParameter.newEnum("Plan動作", new String[]{"mode"}), CommandParameter.newEnum("模式", PLAN_MODES)},
-                new CommandParameter[]{CommandParameter.newEnum("動作", new String[]{"plan"}), CommandParameter.newEnum("Plan動作", new String[]{"fields"}), CommandParameter.newEnum("欄位", new CommandEnum("economyPlanFields", fields))});
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"reload", "vacuum", "rates", "menu"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"})), CommandParameter.newType("頁", true, CommandParamType.STRING)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"top"})), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes)), page},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"ledger"})), CommandParameter.newType("玩家", true, CommandParamType.TARGET), page},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"see"})), CommandParameter.newType("玩家", true, CommandParamType.TARGET), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"give", "take", "set"})), player, amount, CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"legacy"})), CommandParameter.newEnum("交接", unique(new String[]{"list"})), page},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"legacy"})), CommandParameter.newEnum("交接", unique(new String[]{"claim"})), CommandParameter.newType("舊名稱", CommandParamType.STRING), player},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"legacy"})), CommandParameter.newEnum("交接", unique(new String[]{"drop"})), CommandParameter.newType("舊名稱", CommandParamType.STRING)},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"plan"})), CommandParameter.newEnum("Plan動作", unique(new String[]{"status"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"plan"})), CommandParameter.newEnum("Plan動作", unique(new String[]{"mode"})), CommandParameter.newEnum("模式", unique(PLAN_MODES))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"plan"})), CommandParameter.newEnum("Plan動作", unique(new String[]{"fields"})), CommandParameter.newEnum("欄位", new CommandEnum("economyPlanFields", fields))});
         getServer().getOnlinePlayers().values().forEach(Player::sendCommandData);
     }
 
@@ -502,5 +503,21 @@ public final class Main extends PluginBase implements Listener {
         sender.sendMessage(messages.text("ui.prefix") + messages.text("msg.vacuum.started"));
         persist.cleanup(service).whenComplete((count, error) -> getServer().getScheduler().scheduleTask(this, () ->
                 sender.sendMessage(messages.text("ui.prefix") + (error == null ? messages.text("msg.vacuum.done", count) : messages.text("err.vacuum")))));
+    }
+
+    /** Commands are registered here, not in plugin.yml, so that their texts come from the language files. */
+    private void registerCommand(String name, String permission, String description, String usage, String... aliases) {
+        if (getCommand(name) != null) return;
+        var command = new cn.nukkit.command.PluginCommand<>(name, this);
+        command.setDescription(description);
+        command.setUsage(usage);
+        if (permission != null) command.setPermission(permission);
+        if (aliases.length > 0) command.setAliases(aliases);
+        getServer().getCommandMap().register(getDescription().getName(), command);
+    }
+
+    /** The client merges enums by name, so the name is made from the values. */
+    private static cn.nukkit.command.data.CommandEnum unique(String... values) {
+        return new cn.nukkit.command.data.CommandEnum("toka_" + String.join("_", values), values);
     }
 }

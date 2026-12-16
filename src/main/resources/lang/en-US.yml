@@ -294,3 +294,16 @@ plan:
   ready: 'Plan economy information enabled.'
   unsupported: 'Plan has no DataExtension Builder API; economy information skipped.'
   unavailable: 'Plan economy information unavailable: ${0}'
+registration:
+  balance:
+    description: "Open the wallet window (balance, transfer, exchange, ranking, history); with a player argument, show it as text (admins can view others)"
+    usage: "/balance [player] [currency] (see /balance help)"
+  pay:
+    description: "Send money to another player; a fee is charged by the rules"
+    usage: "/pay <player> <amount> [currency] (see /pay help)"
+  exchange:
+    description: "Exchange currencies at the configured rate"
+    usage: "/exchange <from> <to> <amount> (see /exchange help)"
+  economy:
+    description: "Economy commands: the top ranking is for everyone, the rest (give, take, set, see, reload, vacuum, ledger, rates, legacy, menu, plan) is for admins"
+    usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan <status|mode|fields>|help> (see /economy help)"
