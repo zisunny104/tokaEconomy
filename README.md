@@ -58,6 +58,7 @@
 | `/economy ledger [玩家] [頁]` | 查詢交易紀錄，新的在前 | `tokaEconomy.admin` |
 | `/economy rates` | 列出匯率 | `tokaEconomy.admin` |
 | `/economy reload` | 重新讀取貨幣、手續費、匯率與清理設定 | `tokaEconomy.admin` |
+| `/economy menu` | 開啟管理視窗 | `tokaEconomy.admin` |
 | `/economy vacuum` | 立即在背景清理過期的交易紀錄 | `tokaEconomy.admin` |
 | `/economy legacy list [頁]` | 列出尚未取回的舊名稱帳戶 | `tokaEconomy.admin` |
 | `/economy legacy claim <名稱> <玩家>` | 把舊帳戶餘額併入指定玩家，並寫入交易紀錄 | `tokaEconomy.admin` |
