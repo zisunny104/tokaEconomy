@@ -66,7 +66,7 @@ msg:
     other: "§6=== §f§lBalance of ${0}§r §6==="
     line: "§b${0}: §a${1}"
   pay:
-    sent: "§bSent §a${0}§b to §a${1}§b, balance §a${3}"
+    sent: "§bSent §a${0}§b to §a${1}§b, balance §a${2}"
     sentFee: "§bSent §a${0}§b to §a${1}§b, fee §a${2}§b, balance §a${3}"
     received: "§a${1}§b sent you §a${0}"
   exchange:

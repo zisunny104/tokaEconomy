@@ -81,7 +81,7 @@ msg:
     other: "§6=== §f§l${0} 的餘額§r §6==="
     line: "§b${0}：§a${1}"
   pay:
-    sent: "§b已轉給 §a${1}§b：§a${0}§b，餘額 §a${3}"
+    sent: "§b已轉給 §a${1}§b：§a${0}§b，餘額 §a${2}"
     sentFee: "§b已轉給 §a${1}§b：§a${0}§b，手續費 §a${2}§b，餘額 §a${3}"
     received: "§a${1}§b 轉給你 §a${0}"
   exchange:
