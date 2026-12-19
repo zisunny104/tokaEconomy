@@ -116,16 +116,25 @@ public final class EconomyWindows {
         return false;
     }
 
-    private void pay(Player player, String target, long amount, String code) {
+    private void confirmTransfer(Player player, UUID target, String targetName, String code, WindowLogic.Review expected) {
         if (!allowed(player, "tokaEconomy.pay")) return;
-        logic.pay(caller(player), new String[]{target, String.valueOf(amount), code}, lines -> sender.accept(player, lines));
+        if (!expected.sameTerms(windows.transfer(player.getUniqueId(), target, targetName, code, String.valueOf(expected.amount())))) {
+            sender.accept(player, List.of(Line.of("ui.quoteChanged")));
+            pickPlayer(player);
+            return;
+        }
+        logic.payTo(caller(player), target, targetName, expected.amount(), code, lines -> sender.accept(player, lines));
     }
 
-    private void exchange(Player player, WindowLogic.Pair pair, long amount) {
+    private void confirmExchange(Player player, WindowLogic.Pair pair, WindowLogic.Review expected) {
         if (!allowed(player, "tokaEconomy.exchange")) return;
-        logic.exchange(caller(player), new String[]{pair.from(), pair.to(), String.valueOf(amount)}, lines -> sender.accept(player, lines));
+        if (!expected.sameTerms(windows.exchange(player.getUniqueId(), pair, String.valueOf(expected.amount())))) {
+            sender.accept(player, List.of(Line.of("ui.quoteChanged")));
+            pickPair(player);
+            return;
+        }
+        logic.exchange(caller(player), new String[]{pair.from(), pair.to(), String.valueOf(expected.amount())}, lines -> sender.accept(player, lines));
     }
-
     private void cancelled(Player player) {
         sender.accept(player, List.of(Line.of("msg.window.cancelled")));
     }
@@ -138,6 +147,7 @@ public final class EconomyWindows {
 
     /** The main window: the balances and the buttons the player may use. */
     public void open(Player player) {
+        if (!allowed(player, "tokaEconomy.balance")) return;
         service.createAccount(player.getUniqueId(), player.getName());
         List<String> rows = new ArrayList<>();
         for (Line line : logic.balanceRows(player.getUniqueId())) {
@@ -230,7 +240,7 @@ public final class EconomyWindows {
                     t("ui.transfer.confirm.content", targetName, money(review.amount(), code), money(review.fee(), code),
                             money(review.total(), code), money(review.balance(), code)),
                     t("ui.transfer.confirm.accept"), t("ui.common.cancel"))
-                    .onConfirm(p -> pay(p, targetName, review.amount(), code))
+                    .onConfirm(p -> confirmTransfer(p, target, targetName, code, review))
                     .onCancel(this::cancelled)
                     .show(player);
         }, this::cancelled);
@@ -267,7 +277,7 @@ public final class EconomyWindows {
                     t("ui.exchange.confirm.content", money(review.amount(), pair.from()), money(review.received(), pair.to()),
                             money(review.balance(), pair.from())),
                     t("ui.exchange.confirm.accept"), t("ui.common.cancel"))
-                    .onConfirm(p -> exchange(p, pair, review.amount()))
+                    .onConfirm(p -> confirmExchange(p, pair, review))
                     .onCancel(this::cancelled)
                     .show(player);
         }, this::cancelled);
@@ -304,6 +314,7 @@ public final class EconomyWindows {
     // ---- ledger ---------------------------------------------------------------------------------------------------
 
     private void ledger(Player player) {
+        if (!allowed(player, "tokaEconomy.balance")) return;
         List<CommandLogic.Row> rows = logic.ledgerRows(player.getUniqueId(), settings.get().rowsMax());
         List<ListMenu.Item> items = new ArrayList<>();
         for (CommandLogic.Row row : rows) {

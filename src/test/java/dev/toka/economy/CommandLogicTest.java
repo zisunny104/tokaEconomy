@@ -46,6 +46,13 @@ public class CommandLogicTest {
         logic = new CommandLogic(service, names, new Messages(getClass().getClassLoader(), Path.of("target", "no-lang-folder"), "zh-TW", w -> { }));
     }
 
+    @Test public void aWindowPaysTheSelectedUuidAfterTheNameChanges() {
+        UUID other = UUID.randomUUID(); known.put("bob", other);
+        service.createAccount(other, "Other"); service.deposit(alice, "money", 1000, Cause.API);
+        var out = new ArrayList<List<Line>>(); logic.payTo(aliceCaller, bob, "Bob", 100, "money", out::add);
+        assertEquals(1, out.size()); assertEquals(bob, out.get(0).get(1).to());
+        assertEquals(100, service.balance(bob, "money").balance()); assertEquals(0, service.balance(other, "money").balance());
+    }
     private List<Line> run(java.util.function.BiConsumer<String[], Consumer<List<Line>>> command, String... args) {
         List<List<Line>> out = new ArrayList<>();
         command.accept(args, out::add);

@@ -133,25 +133,34 @@ public final class CommandLogic {
                 done.accept(List.of(Line.of("err.player.notFound", args[0])));
                 return;
             }
-            UUID target = found.get();
-            service.createAccount(caller.uuid(), caller.name());
-            if (!service.hasAccount(target)) {
-                service.createAccount(target, args[0]);
-            }
-            Result r = service.transfer(caller.uuid(), target, code, amount, Cause.of("pay", "tokaEconomy"));
-            if (!r.ok()) {
-                done.accept(List.of(error(r, code, names.display(target))));
-                return;
-            }
-            List<Line> lines = new ArrayList<>();
-            String sent = service.format(r.amount(), code, true);
-            String balance = service.format(r.balance(), code, true);
-            lines.add(r.fee() > 0
-                    ? Line.of("msg.pay.sentFee", sent, names.display(target), service.format(r.fee(), code, true), balance)
-                    : Line.of("msg.pay.sent", sent, names.display(target), balance));
-            lines.add(new Line(target, "msg.pay.received", sent, caller.name()));
-            done.accept(lines);
+            payTo(caller, found.get(), args[0], amount, code, done);
         });
+    }
+
+    /** The account selected by a window stays the recipient even if a name is reassigned. */
+    public void payTo(Caller caller, UUID target, String targetName, long amount, String currency, Consumer<List<Line>> done) {
+        if (caller.uuid() == null) { done.accept(List.of(Line.of("err.playerOnly"))); return; }
+        if (target == null) { done.accept(List.of(Line.of("err.player.notFound", targetName))); return; }
+        if (amount <= 0) { done.accept(List.of(Line.of("err.amount"))); return; }
+        String code = currencyArg(currency);
+        if (code == null) { done.accept(List.of(unknownCurrency(currency == null ? "" : currency))); return; }
+        service.createAccount(caller.uuid(), caller.name());
+        if (!service.hasAccount(target)) {
+            service.createAccount(target, targetName);
+        }
+        Result r = service.transfer(caller.uuid(), target, code, amount, Cause.of("pay", "tokaEconomy"));
+        if (!r.ok()) {
+            done.accept(List.of(error(r, code, names.display(target))));
+            return;
+        }
+        List<Line> lines = new ArrayList<>();
+        String sent = service.format(r.amount(), code, true);
+        String balance = service.format(r.balance(), code, true);
+        lines.add(r.fee() > 0
+                ? Line.of("msg.pay.sentFee", sent, names.display(target), service.format(r.fee(), code, true), balance)
+                : Line.of("msg.pay.sent", sent, names.display(target), balance));
+        lines.add(new Line(target, "msg.pay.received", sent, caller.name()));
+        done.accept(lines);
     }
 
     // ---- /exchange <from> <to> <amount> ----------------------------------------------------------------------------

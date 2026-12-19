@@ -122,6 +122,7 @@ err:
     notFound: "§cNo old name account called §a${0}"
     name: "§cThe name cannot be empty, over 100 characters or contain control characters"
 ui:
+  quoteChanged: "§eThe trade terms changed. No trade was made; please select and confirm again."
   prefix: "§7[Economy]§r "
   page:
     footer: "§7Page §a${0}§7/§a${1}§7; use §e${2} <page>§7 to turn"

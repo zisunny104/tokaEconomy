@@ -64,7 +64,7 @@ public final class Main extends PluginBase implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         messages = new Messages(getClass().getClassLoader(), getDataFolder().toPath(), getConfig().getString("language", "zh-TW"), line -> getLogger().warning(line));
-        registerCommand("balance", "tokaEconomy.balance", messages.text("registration.balance.description"), messages.text("registration.balance.usage")); registerCommand("pay", "tokaEconomy.pay", messages.text("registration.pay.description"), messages.text("registration.pay.usage")); registerCommand("exchange", "tokaEconomy.exchange", messages.text("registration.exchange.description"), messages.text("registration.exchange.usage")); registerCommand("economy", "tokaEconomy.use", messages.text("registration.economy.description"), messages.text("registration.economy.usage"), "eco");
+        registerCommand("balance", "tokaEconomy.balance", messages.text("registration.balance.description"), messages.text("registration.balance.usage")); registerCommand("pay", "tokaEconomy.pay", messages.text("registration.pay.description"), messages.text("registration.pay.usage")); registerCommand("exchange", "tokaEconomy.exchange", messages.text("registration.exchange.description"), messages.text("registration.exchange.usage")); registerCommand("economy", "tokaEconomy.use;tokaEconomy.admin", messages.text("registration.economy.description"), messages.text("registration.economy.usage"), "eco");
         try {
             Settings settings = Settings.parse(getConfig().getAll());
             persist = DocPersist.open(getDataFolder().toPath().resolve("storage").resolve("sqlite"),

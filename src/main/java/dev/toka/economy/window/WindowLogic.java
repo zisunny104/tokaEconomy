@@ -34,6 +34,11 @@ public final class WindowLogic {
             return error == null;
         }
 
+        public boolean sameTerms(Review current) {
+            return current != null && ok() && current.ok() && amount == current.amount && fee == current.fee
+                    && total == current.total && received == current.received;
+        }
+
         static Review fail(Line error) {
             return new Review(error, 0, 0, 0, 0, 0);
         }
