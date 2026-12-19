@@ -22,6 +22,8 @@
 | `/exchange <來源貨幣> <目標貨幣> <金額>` | 依匯率兌換，所得無條件捨去；不加參數列出匯率；未設定匯率時會說明 | `tokaEconomy.exchange`，所有人 |
 | `/economy top [貨幣] [頁]`、`/topmoney` | 顯示餘額大於 0 的帳戶排行榜 | `tokaEconomy.top`，所有人 |
 
+`tokaEconomy.balance`、`tokaEconomy.pay`、`tokaEconomy.exchange`、`tokaEconomy.top` 分別控制玩家功能，`tokaEconomy.admin` 控制管理功能；管理權限不會自動授予轉帳或兌換。視窗提交時會重新檢查對應權限。
+
 ## 玩家視窗
 
 輸入 `/balance` 開啟錢包選單，指定玩家時顯示文字餘額。選單依權限與匯率設定顯示可用功能。
@@ -207,6 +209,8 @@ Copyright © zisunny104 與貢獻者。
 Multi-currency economy for Nukkit: balances, transfers with fees, exchange, rankings and a transaction ledger. Accounts are keyed by UUID and amounts are integers.
 
 Set `language: en-US` in `config.yml` for English in-game text.
+
+Wallet, transfer, exchange and administration have separate permissions. Confirmation windows recheck permissions and trade terms before execution. Window transfers keep the selected recipient UUID; changes to fees or exchange proceeds require a new confirmation.
 
 | Command | Purpose | Permission |
 |---|---|---|
