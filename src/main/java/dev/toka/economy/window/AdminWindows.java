@@ -67,6 +67,17 @@ public final class AdminWindows {
         return settings.get().icons() ? path : null;
     }
 
+    private boolean allowed(Player player) {
+        if (player.hasPermission(PERM_ADMIN)) return true;
+        sender.accept(player, List.of(Line.of("err.noPermission")));
+        return false;
+    }
+
+    private void adjust(Player player, String kind, String name, long value, String code) {
+        if (!allowed(player)) return;
+        logic.adjust(kind, caller(player), new String[]{name, String.valueOf(value), code}, lines -> sender.accept(player, lines));
+    }
+
     private Caller caller(Player player) {
         return new Caller(player.getUniqueId(), player.getName());
     }
@@ -105,6 +116,7 @@ public final class AdminWindows {
      * @param next   gets the chosen name; closing the form goes back to the menu
      */
     private void pick(Player player, String search, Line error, BiConsumer<Player, String> next) {
+        if (!allowed(player)) return;
         String needle = search.strip().toLowerCase(Locale.ROOT);
         List<String> options = new ArrayList<>();
         options.add(t("ui.admin.pick.none"));
@@ -120,6 +132,7 @@ public final class AdminWindows {
         form.addElement(new ElementDropdown(t("ui.admin.pick.online"), options, options.size() == 2 ? 1 : 0));
         form.addElement(new ElementInput(t("ui.admin.pick.offline"), t("ui.admin.pick.offlineHint"), ""));
         Custom.show(player, form, response -> {
+            if (!allowed(player)) return;
             String typedSearch = input(response, 2);
             String offline = input(response, 4);
             int index = response.getDropdownResponse(3) == null ? 0 : response.getDropdownResponse(3).getElementID();
@@ -147,6 +160,7 @@ public final class AdminWindows {
     }
 
     private void adjustForm(Player player, String name, Line error, String amount, int kind, int currency) {
+        if (!allowed(player)) return;
         List<String> codes = windows.currencies();
         List<String> currencyNames = new ArrayList<>();
         codes.forEach(code -> currencyNames.add(currencyName(code)));
@@ -161,6 +175,7 @@ public final class AdminWindows {
         form.addElement(new ElementDropdown(t("ui.admin.adjust.currency"), currencyNames, Math.min(currency, codes.size() - 1)));
         form.addElement(new ElementInput(t("ui.admin.adjust.amount"), t("ui.admin.adjust.amountHint"), amount));
         Custom.show(player, form, response -> {
+            if (!allowed(player)) return;
             int k = response.getDropdownResponse(2) == null ? 0 : Math.max(0, Math.min(KINDS.length - 1, response.getDropdownResponse(2).getElementID()));
             int c = response.getDropdownResponse(3) == null ? 0 : Math.max(0, Math.min(codes.size() - 1, response.getDropdownResponse(3).getElementID()));
             String typed = input(response, 4);
@@ -173,7 +188,7 @@ public final class AdminWindows {
             new Confirm(t("ui.admin.confirm.title"),
                     t("ui.admin.confirm.content", kindNames.get(k), name, service.format(value, code, true)),
                     t("ui.admin.confirm.accept"), t("ui.common.cancel"))
-                    .onConfirm(p -> logic.adjust(KINDS[k], caller(p), new String[]{name, String.valueOf(value), code}, lines -> sender.accept(p, lines)))
+                    .onConfirm(p -> adjust(p, KINDS[k], name, value, code))
                     .onCancel(this::cancelled)
                     .show(player);
         }, this::open);
@@ -182,7 +197,9 @@ public final class AdminWindows {
     // ---- ledger of a player -------------------------------------------------------------------------------------------
 
     private void ledger(Player player, String name) {
+        if (!allowed(player)) return;
         names.resolve(name, found -> {
+            if (!allowed(player)) return;
             if (found.isEmpty()) {
                 sender.accept(player, List.of(Line.of("err.player.notFound", name)));
                 return;
@@ -210,6 +227,7 @@ public final class AdminWindows {
     // ---- rates and reload -------------------------------------------------------------------------------------------
 
     private void rates(Player player) {
+        if (!allowed(player)) return;
         List<String> rows = new ArrayList<>();
         for (Line line : logic.rates()) {
             rows.add(t(line.key(), line.args()));
@@ -220,8 +238,9 @@ public final class AdminWindows {
     }
 
     private void confirmReload(Player player) {
+        if (!allowed(player)) return;
         new Confirm(t("ui.admin.reload.title"), t("ui.admin.reload.content"), t("ui.admin.reload.accept"), t("ui.common.cancel"))
-                .onConfirm(reloader)
+                .onConfirm(p -> { if (allowed(p)) reloader.accept(p); })
                 .onCancel(this::cancelled)
                 .show(player);
     }

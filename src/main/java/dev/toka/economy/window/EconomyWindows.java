@@ -110,6 +110,22 @@ public final class EconomyWindows {
                 .title(title).hint(hint).emptyText(empty).back(back).items(items);
     }
 
+    private boolean allowed(Player player, String permission) {
+        if (player.hasPermission(permission)) return true;
+        sender.accept(player, List.of(Line.of("err.noPermission")));
+        return false;
+    }
+
+    private void pay(Player player, String target, long amount, String code) {
+        if (!allowed(player, "tokaEconomy.pay")) return;
+        logic.pay(caller(player), new String[]{target, String.valueOf(amount), code}, lines -> sender.accept(player, lines));
+    }
+
+    private void exchange(Player player, WindowLogic.Pair pair, long amount) {
+        if (!allowed(player, "tokaEconomy.exchange")) return;
+        logic.exchange(caller(player), new String[]{pair.from(), pair.to(), String.valueOf(amount)}, lines -> sender.accept(player, lines));
+    }
+
     private void cancelled(Player player) {
         sender.accept(player, List.of(Line.of("msg.window.cancelled")));
     }
@@ -146,6 +162,7 @@ public final class EconomyWindows {
     // ---- transfer -------------------------------------------------------------------------------------------------
 
     private void pickPlayer(Player player) {
+        if (!allowed(player, "tokaEconomy.pay")) return;
         List<ListMenu.Item> items = new ArrayList<>();
         items.add(new ListMenu.Item(t("ui.transfer.offline.item"), icon(ICON_PLAYER), this::offlineForm));
         for (Player other : player.getServer().getOnlinePlayers().values()) {
@@ -164,6 +181,7 @@ public final class EconomyWindows {
     }
 
     private void offlineForm(Player player, Line error, String typed) {
+        if (!allowed(player, "tokaEconomy.pay")) return;
         FormWindowCustom form = new FormWindowCustom(t("ui.transfer.offline.title"));
         form.addElement(new ElementHeader(t("ui.transfer.offline.title")));
         form.addElement(new ElementLabel(error == null ? t("ui.transfer.offline.label") : text(error)));
@@ -190,6 +208,7 @@ public final class EconomyWindows {
 
     /** The amount (and currency) form; {@code error} explains why the last try came back. Closing it cancels. */
     private void transferForm(Player player, UUID target, String targetName, Line error, String amount, int currency) {
+        if (!allowed(player, "tokaEconomy.pay")) return;
         List<String> codes = windows.currencies();
         FormWindowCustom form = new FormWindowCustom(t("ui.transfer.form.title", targetName));
         form.addElement(new ElementHeader(t("ui.transfer.form.title", targetName)));
@@ -211,7 +230,7 @@ public final class EconomyWindows {
                     t("ui.transfer.confirm.content", targetName, money(review.amount(), code), money(review.fee(), code),
                             money(review.total(), code), money(review.balance(), code)),
                     t("ui.transfer.confirm.accept"), t("ui.common.cancel"))
-                    .onConfirm(p -> logic.pay(caller(p), new String[]{targetName, String.valueOf(review.amount()), code}, lines -> sender.accept(p, lines)))
+                    .onConfirm(p -> pay(p, targetName, review.amount(), code))
                     .onCancel(this::cancelled)
                     .show(player);
         }, this::cancelled);
@@ -220,6 +239,7 @@ public final class EconomyWindows {
     // ---- exchange -------------------------------------------------------------------------------------------------
 
     private void pickPair(Player player) {
+        if (!allowed(player, "tokaEconomy.exchange")) return;
         List<ListMenu.Item> items = new ArrayList<>();
         for (WindowLogic.Pair pair : windows.pairs()) {
             items.add(new ListMenu.Item(t("ui.exchange.pair", name(pair.from()), name(pair.to()), pair.rate().stripTrailingZeros().toPlainString()),
@@ -229,6 +249,7 @@ public final class EconomyWindows {
     }
 
     private void exchangeForm(Player player, WindowLogic.Pair pair, Line error, String amount) {
+        if (!allowed(player, "tokaEconomy.exchange")) return;
         FormWindowCustom form = new FormWindowCustom(t("ui.exchange.form.title"));
         long have = service.balance(player.getUniqueId(), pair.from()).balance();
         form.addElement(new ElementHeader(t("ui.exchange.form.title")));
@@ -246,7 +267,7 @@ public final class EconomyWindows {
                     t("ui.exchange.confirm.content", money(review.amount(), pair.from()), money(review.received(), pair.to()),
                             money(review.balance(), pair.from())),
                     t("ui.exchange.confirm.accept"), t("ui.common.cancel"))
-                    .onConfirm(p -> logic.exchange(caller(p), new String[]{pair.from(), pair.to(), String.valueOf(review.amount())}, lines -> sender.accept(p, lines)))
+                    .onConfirm(p -> exchange(p, pair, review.amount()))
                     .onCancel(this::cancelled)
                     .show(player);
         }, this::cancelled);
@@ -255,6 +276,7 @@ public final class EconomyWindows {
     // ---- leaderboard ----------------------------------------------------------------------------------------------
 
     private void pickBoard(Player player) {
+        if (!allowed(player, "tokaEconomy.top")) return;
         List<String> codes = windows.currencies();
         if (codes.size() == 1) {
             board(player, codes.get(0), this::open);
@@ -269,6 +291,7 @@ public final class EconomyWindows {
     }
 
     private void board(Player player, String code, Consumer<Player> back) {
+        if (!allowed(player, "tokaEconomy.top")) return;
         CommandLogic.Board board = logic.board(code, settings.get().rowsMax(), player.getUniqueId());
         List<ListMenu.Item> items = new ArrayList<>();
         for (Line row : board.rows()) {

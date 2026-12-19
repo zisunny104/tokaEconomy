@@ -20,8 +20,9 @@ final class Registry {
     }
 
     static void show(Player player, FormWindow window, BiConsumer<Player, PlayerFormRespondedEvent> handler) {
+        if (player.showFormWindow(window) < 0) return;
+        forget(player);
         ENTRIES.put(window, new Entry(player, handler));
-        player.showFormWindow(window);
     }
 
     /** Drops windows a leaving player never answered; the handlers reach their own window, so the weak keys alone would not free them. */
@@ -32,9 +33,12 @@ final class Registry {
     }
 
     static void answer(PlayerFormRespondedEvent event) {
-        Entry entry = ENTRIES.remove(event.getWindow());
-        if (entry != null && entry.player() == event.getPlayer()) {
-            entry.handler().accept(entry.player(), event);
+        Entry entry;
+        synchronized (ENTRIES) {
+            entry = ENTRIES.get(event.getWindow());
+            if (entry == null || entry.player() != event.getPlayer()) return;
+            ENTRIES.remove(event.getWindow());
         }
+        entry.handler().accept(entry.player(), event);
     }
 }
