@@ -55,7 +55,7 @@ help:
     - "§e/economy see [玩家] [貨幣] §7- §b查看餘額，看他人需要 tokaEconomy.see"
     - "§e/economy ledger [玩家] [頁] §7- §b查詢交易紀錄"
     - "§e/economy rates §7- §b列出匯率"
-    - "§e/economy menu §7- §b開啟管理視窗"
+    - "§e/economy admin §7- §b開啟管理視窗"
     - "§b調整餘額（管理員）："
     - "§e/economy give <玩家> <金額> [貨幣] §7- §b給予"
     - "§e/economy take <玩家> <金額> [貨幣] §7- §b扣除"
@@ -368,3 +368,10 @@ registration:
   economy:
     description: "經濟指令：排行榜 top 人人可用，其餘（give、take、set、see、reload、vacuum、ledger、rates、legacy、menu、plan）為管理員"
     usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan <status|mode|fields>|help>（/economy help 查看完整說明）"
+
+entry:
+  description: '多貨幣餘額、轉帳、兌換、排行榜與交易紀錄。'
+  help: '/economy help 查看指令說明'
+  playerOnly: '只能在遊戲內使用。'
+  menu: '/economy menu 開啟一般視窗'
+  admin: '/economy admin 開啟管理視窗'

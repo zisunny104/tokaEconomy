@@ -125,7 +125,7 @@ public final class Main extends PluginBase implements Listener {
                 new CommandParameter[]{CommandParameter.newEnum("來源貨幣", new CommandEnum("economyFrom", codes)), CommandParameter.newEnum("目標貨幣", new CommandEnum("economyTo", codes)), amount},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"}))});
         suggest("economy",
-                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"reload", "vacuum", "rates", "menu"}))},
+                new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"reload", "vacuum", "rates", "menu", "admin"}))},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"help"})), CommandParameter.newType("頁", true, CommandParamType.STRING)},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"top"})), CommandParameter.newEnum("貨幣", true, new CommandEnum("economyCurrency", codes)), page},
                 new CommandParameter[]{CommandParameter.newEnum("動作", unique(new String[]{"ledger"})), CommandParameter.newType("玩家", true, CommandParamType.TARGET), page},
@@ -363,6 +363,13 @@ public final class Main extends PluginBase implements Listener {
     public String planStatusJson(){return planControl.statusJson();}
     public boolean configurePlan(String mode,String[] fields){return planControl.configure(mode,fields);}
     private void economy(CommandSender sender, String[] args) {
+        if (args.length == 0) {
+            sender.sendMessage(messages.text("entry.description"));
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission("tokaEconomy.balance"))) sender.sendMessage(messages.text("entry.menu"));
+            sender.sendMessage(messages.text("entry.help"));
+            if (sender instanceof cn.nukkit.Player && (sender.hasPermission(PERM_ADMIN))) sender.sendMessage(messages.text("entry.admin"));
+            return;
+        }
         if(planControl!=null && planControl.command(sender,args,PERM_ADMIN))return;
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
             run(sender, "help", args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : new String[0]);
@@ -371,7 +378,13 @@ public final class Main extends PluginBase implements Listener {
         String sub = args[0].toLowerCase(java.util.Locale.ROOT);
         String[] rest = Arrays.copyOfRange(args, 1, args.length);
         switch (sub) {
-            case "top", "see", "give", "take", "set", "reload", "vacuum", "ledger", "rates", "legacy", "menu" -> run(sender, sub, rest);
+            case "menu" -> {
+                if(rest.length!=0){sender.sendMessage(messages.text("entry.help"));return;}
+                if(!sender.hasPermission("tokaEconomy.balance")){sender.sendMessage(messages.text("err.noPermission"));return;}
+                if(sender instanceof Player player) windows.open(player); else sender.sendMessage(messages.text("err.playerOnly"));
+            }
+            case "admin" -> { if(rest.length!=0){sender.sendMessage(messages.text("entry.help"));return;} run(sender,"menu",rest); }
+            case "top", "see", "give", "take", "set", "reload", "vacuum", "ledger", "rates", "legacy" -> run(sender, sub, rest);
             default -> send(sender, List.of(Line.of("err.usage", messages.text("cmd.economy.usage"))));
         }
     }

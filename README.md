@@ -62,7 +62,7 @@
 | `/economy ledger [玩家] [頁]` | 查詢交易紀錄，新的在前 | `tokaEconomy.admin` |
 | `/economy rates` | 列出匯率 | `tokaEconomy.admin` |
 | `/economy reload` | 重新讀取貨幣、手續費、匯率與清理設定 | `tokaEconomy.admin` |
-| `/economy menu` | 開啟管理視窗 | `tokaEconomy.admin` |
+| `/economy admin` | 開啟管理視窗 | `tokaEconomy.admin` |
 | `/economy vacuum` | 立即在背景清理過期的交易紀錄 | `tokaEconomy.admin` |
 | `/economy legacy list [頁]` | 列出尚未取回的舊名稱帳戶 | `tokaEconomy.admin` |
 | `/economy legacy claim <名稱> <玩家>` | 把舊帳戶餘額併入指定玩家，並寫入交易紀錄 | `tokaEconomy.admin` |
@@ -250,3 +250,11 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 [GNU General Public License v3.0](LICENSE). Copyright © zisunny104 and contributors.
 
 [授權沿革與致謝](ACKNOWLEDGMENTS.md)
+
+## 指令入口
+
+`/economy` 顯示插件簡介與可用入口，`/economy help` 查看完整指令說明。
+`/economy menu` 開啟一般視窗，依原有功能權限提供操作。
+`/economy admin` 開啟管理視窗，需具備對應管理權限。
+原本由 `/economy menu` 開啟的管理視窗改由 `/economy admin` 開啟。
+後台使用文字指令；視窗需在遊戲內開啟。

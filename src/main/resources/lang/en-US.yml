@@ -42,7 +42,7 @@ help:
     - "§e/economy see [player] [currency] §7- §bView a balance; others need tokaEconomy.see"
     - "§e/economy ledger [player] [page] §7- §bTransaction history"
     - "§e/economy rates §7- §bList the rates"
-    - "§e/economy menu §7- §bOpen the management window"
+    - "§e/economy admin §7- §bOpen the management window"
     - "§bChanging balances (admins):"
     - "§e/economy give <player> <amount> [currency] §7- §bGive"
     - "§e/economy take <player> <amount> [currency] §7- §bTake"
@@ -308,3 +308,10 @@ registration:
   economy:
     description: "Economy commands: the top ranking is for everyone, the rest (give, take, set, see, reload, vacuum, ledger, rates, legacy, menu, plan) is for admins"
     usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan <status|mode|fields>|help> (see /economy help)"
+
+entry:
+  description: 'Multiple currencies, transfers, exchanges, rankings and transaction records.'
+  help: '/economy help View commands'
+  playerOnly: 'This command is only available in game.'
+  menu: '/economy menu Open player menu'
+  admin: '/economy admin Open administration'
