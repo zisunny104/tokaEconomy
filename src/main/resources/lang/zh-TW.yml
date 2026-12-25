@@ -344,6 +344,11 @@ status:
     legacy-claim: "舊帳戶併入"
 
 plan:
+  total: '${0}流通總量'
+  holders: '持有${0}的帳戶'
+  average: '${0}平均持有'
+  column:
+    player: '玩家'
   missing: '已要求啟用 Plan，但 Plan 尚未就緒；/${0} plan mode auto 可改為自動偵測。'
   detected: '已偵測到 Plan，目前模式 ${0}；/${1} plan status 可查看設定。'
   configureFailed: 'Plan 設定未完成：${0}。'

@@ -284,6 +284,11 @@ status:
     api: "other plugin"
     legacy-claim: "old account merged"
 plan:
+  total: 'Total ${0}'
+  holders: 'Accounts holding ${0}'
+  average: 'Average ${0}'
+  column:
+    player: 'Player'
   missing: 'Plan was requested but is not ready; /${0} plan mode auto detects it automatically.'
   detected: 'Plan detected, current mode ${0}; /${1} plan status shows the settings.'
   configureFailed: 'Plan setup not completed: ${0}.'

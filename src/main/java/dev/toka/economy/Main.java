@@ -110,6 +110,7 @@ public final class Main extends PluginBase implements Listener {
     private void refreshSuggestions() {
         String[] codes = service.currencies().toArray(new String[0]);
         java.util.List<String> fieldList = new java.util.ArrayList<>(List.of("all", "none", "account"));
+        fieldList.add("totals"); fieldList.add("top");
         service.currencies().forEach(code -> fieldList.add("balance." + code));
         String[] fields = fieldList.toArray(new String[0]);
         CommandParameter page = CommandParameter.newType("頁", true, CommandParamType.INT);
@@ -195,7 +196,7 @@ public final class Main extends PluginBase implements Listener {
 
     private void refreshPlan() {
         closePlan();
-        if(planControl==null)planControl=new dev.toka.economy.plan.PlanControl(this,this::refreshPlan,()->{var ids=new java.util.HashSet<String>();ids.add("account");service.currencies().forEach(code->ids.add("balance."+code));return ids;},(key,args)->messages.text(key,args),"economy");
+        if(planControl==null)planControl=new dev.toka.economy.plan.PlanControl(this,this::refreshPlan,()->{var ids=new java.util.HashSet<String>();ids.add("account");ids.add("totals");ids.add("top");service.currencies().forEach(code->ids.add("balance."+code));return ids;},(key,args)->messages.text(key,args),"economy");
         planSettings=PlanSettings.parse(getConfig().getAll());
         cn.nukkit.plugin.Plugin plugin = getServer().getPluginManager().getPlugin("Plan");
         if (!planControl.shouldRegister()) return;
