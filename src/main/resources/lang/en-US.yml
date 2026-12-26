@@ -59,7 +59,7 @@ help:
     - "§e/economy plan mode <auto|enable|disable> §7- §bSet the Plan display mode"
     - "§e/economy plan fields <all|none|fields...> §7- §bFields to show (account, balance.<currency>)"
     - "§bCompatible commands (when compat-commands is on in config.yml):"
-    - "§7/bal /money /topmoney /seemoney /givemoney /takemoney /setmoney"
+    - "§7/seemoney /givemoney /takemoney /setmoney (/bal /money /topmoney are always available)"
 msg:
   balance:
     self: "§6=== §f§lYour balance§r §6==="
@@ -262,7 +262,7 @@ log:
   writeFailed: "§cBackground write failed; balances in memory are updated but not saved"
   cleanupFailed: "§eCleaning transaction records failed"
   cleanupDone: "§bRemoved §a${0} §bexpired records"
-  legacyPending: "§b§a${0} §bold name accounts still wait for their players to join"
+  legacyPending: "§b§a${0} §bold name accounts still wait for their owners to confirm the name"
   legacyClaimed: "§bOld account §a${0} §bmerged into §a${1}§b: ${2}"
   profilesUnavailable: "§eCannot reach tokaProfiles: §a${0}"
   drainTimeout: "§eTimed out waiting for writes at shutdown (10 seconds); some changes may not be saved"
@@ -309,7 +309,7 @@ registration:
     description: "Exchange currencies at the configured rate"
     usage: "/exchange <from> <to> <amount> (see /exchange help)"
   economy:
-    description: "Economy commands: the top ranking is for everyone, the rest (give, take, set, see, reload, vacuum, ledger, rates, legacy, menu, plan) is for admins"
+    description: "Economy commands: the top ranking and the menu window are for players, the rest (give, take, set, see, reload, vacuum, ledger, rates, legacy, admin, plan) is for admins"
     usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan <status|mode|fields>|help> (see /economy help)"
 
 entry:

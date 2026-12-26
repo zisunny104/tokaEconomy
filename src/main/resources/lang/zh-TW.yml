@@ -72,7 +72,7 @@ help:
     - "§e/economy plan mode <auto|enable|disable> §7- §b設定 Plan 展示模式"
     - "§e/economy plan fields <all|none|欄位...> §7- §b設定要展示的欄位（account、balance.<貨幣>）"
     - "§b相容指令（config.yml 的 compat-commands 開啟時）："
-    - "§7/bal /money /topmoney /seemoney /givemoney /takemoney /setmoney"
+    - "§7/seemoney /givemoney /takemoney /setmoney（/bal /money /topmoney 一律可用）"
 
 # ───────────────────────── 訊息（msg） ─────────────────────────
 msg:
@@ -317,7 +317,7 @@ log:
   writeFailed: "§c背景寫入失敗，記憶體中的餘額已更新但尚未存檔"
   cleanupFailed: "§e清理交易紀錄失敗"
   cleanupDone: "§b已清理 §a${0} §b筆過期的交易紀錄"
-  legacyPending: "§b尚有 §a${0} §b筆舊名稱帳戶待同名玩家登入取回"
+  legacyPending: "§b尚有 §a${0} §b筆舊名稱帳戶待原持有人確認名稱後取回"
   # ${0}=舊帳戶名稱 ${1}=玩家 ${2}=各貨幣餘額
   legacyClaimed: "§b舊帳戶 §a${0} §b已併入 §a${1}§b：${2}"
   profilesUnavailable: "§e無法連上 tokaProfiles：§a${0}"
@@ -369,7 +369,7 @@ registration:
     description: "依設定的匯率兌換貨幣"
     usage: "/exchange <來源貨幣> <目標貨幣> <金額>（/exchange help 查看說明）"
   economy:
-    description: "經濟指令：排行榜 top 人人可用，其餘（give、take、set、see、reload、vacuum、ledger、rates、legacy、menu、plan）為管理員"
+    description: "經濟指令：排行榜 top 與一般視窗 menu 供玩家使用，其餘（give、take、set、see、reload、vacuum、ledger、rates、legacy、admin、plan）為管理員"
     usage: "/economy <top|see|give|take|set|reload|vacuum|ledger|rates|legacy|menu|plan <status|mode|fields>|help>（/economy help 查看完整說明）"
 
 entry:
