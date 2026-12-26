@@ -494,17 +494,6 @@ public final class EconomyService {
         }
     }
 
-    /** The fee a transfer from this account would cost now (0 for an unknown currency). */
-    public long fee(UUID from, String code, long amount) {
-        Currency c = currency(code);
-        if (c == null || amount <= 0) {
-            return 0;
-        }
-        synchronized (lock) {
-            return feeFor(settings, from, c.code(), amount);
-        }
-    }
-
     private long feeFor(Settings s, UUID from, String code, long amount) {
         LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), clock.getZone());
         return FeeCalc.fee(s.fee(), s.feeMin(code), amount, permissions.has(from, FREE_PERMISSION),
@@ -904,7 +893,7 @@ public final class EconomyService {
         }
     }
 
-    /** For tests and diagnostics. */
+    /** The time zone the ledger times are shown in. */
     public ZoneId zone() {
         return clock.getZone();
     }

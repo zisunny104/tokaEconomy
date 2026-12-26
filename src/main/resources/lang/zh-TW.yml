@@ -111,7 +111,7 @@ msg:
     # ${0}=名稱 ${1}=各貨幣餘額 ${2}=來源
     line: "§a${0} §7- §b${1} §7（${2}）"
     empty: "§b沒有尚未取回的舊名稱帳戶"
-    # ${0}=各貨幣餘額；同名玩家登入時自動併入
+    # ${0}=各貨幣餘額；tokaProfiles 確認舊名稱屬於誰時併入
     joined: "§b已併入舊帳戶餘額：§a${0}"
     # ${0}=舊帳戶名稱 ${1}=玩家 ${2}=各貨幣餘額
     claimed: "§b已把舊帳戶 §a${0}§b 併入 §a${1}§b：§a${2}"
@@ -320,8 +320,6 @@ log:
   legacyPending: "§b尚有 §a${0} §b筆舊名稱帳戶待同名玩家登入取回"
   # ${0}=舊帳戶名稱 ${1}=玩家 ${2}=各貨幣餘額
   legacyClaimed: "§b舊帳戶 §a${0} §b已併入 §a${1}§b：${2}"
-  legacyHeldBalance: "§e舊帳戶 §a${0} §e未併入 §a${1}§e：已有餘額"
-  legacyHeldConflict: "§e舊帳戶 §a${0} §e未併入 §a${1}§e：名稱衝突"
   profilesUnavailable: "§e無法連上 tokaProfiles：§a${0}"
   drainTimeout: "§e關閉時等待寫入逾時（10 秒），部分變更可能未存檔"
   reloaded: "§b已重新載入設定：§a${0} §b種貨幣"
@@ -377,6 +375,5 @@ registration:
 entry:
   description: '多貨幣餘額、轉帳、兌換、排行榜與交易紀錄。'
   help: '/economy help 查看指令說明'
-  playerOnly: '只能在遊戲內使用。'
   menu: '/economy menu 開啟一般視窗'
   admin: '/economy admin 開啟管理視窗'

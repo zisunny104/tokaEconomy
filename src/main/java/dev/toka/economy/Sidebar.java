@@ -3,7 +3,6 @@ package dev.toka.economy;
 import cn.nukkit.Player;
 import cn.nukkit.plugin.Plugin;
 import dev.toka.economy.core.EconomyService;
-import dev.toka.economy.Result;
 import dev.toka.i18n.Messages;
 
 import java.lang.reflect.Method;

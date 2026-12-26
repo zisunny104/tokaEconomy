@@ -66,7 +66,6 @@ public record Settings(String language, int helpLines, int topPerPage, boolean c
                 rules.add(rule(map(item, "fee-rules item")));
             }
         }
-        Currency primaryCurrency = currencies.get(primary);
         Fee fee = new Fee(rate, feeMin, List.copyOf(rules));
 
         Map<String, Map<String, BigDecimal>> rates = new LinkedHashMap<>();
@@ -95,7 +94,6 @@ public record Settings(String language, int helpLines, int topPerPage, boolean c
         Map<?, ?> ledger = root.get("ledger") == null ? Map.of() : map(root.get("ledger"), "ledger");
         int keepDays = (int) number(ledger.get("keep-days"), 365, 0, 36500, "ledger.keep-days");
         int maxRows = (int) number(ledger.get("max-rows"), 200000, 0, Integer.MAX_VALUE, "ledger.max-rows");
-        Objects.requireNonNull(primaryCurrency);
         return new Settings(language, helpLines, topPerPage, compat, Collections.unmodifiableMap(currencies), primary, fee, Map.copyOf(rates), keepDays, maxRows);
     }
 

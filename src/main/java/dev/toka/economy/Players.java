@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Name lookup on the server: online players, name sources such as tokaProfiles, known accounts, then the player files. */
+/** Name lookup on the server: online players, extra name sources (none yet), known accounts, then the player files. */
 final class Players implements Names {
     private final Plugin plugin;
     private final Server server;

@@ -264,8 +264,6 @@ log:
   cleanupDone: "§bRemoved §a${0} §bexpired records"
   legacyPending: "§b§a${0} §bold name accounts still wait for their players to join"
   legacyClaimed: "§bOld account §a${0} §bmerged into §a${1}§b: ${2}"
-  legacyHeldBalance: "§eOld account §a${0} §enot merged into §a${1}§e: it already has a balance"
-  legacyHeldConflict: "§eOld account §a${0} §enot merged into §a${1}§e: name conflict"
   profilesUnavailable: "§eCannot reach tokaProfiles: §a${0}"
   drainTimeout: "§eTimed out waiting for writes at shutdown (10 seconds); some changes may not be saved"
   reloaded: "§bSettings reloaded: §a${0} §bcurrencies"
@@ -317,6 +315,5 @@ registration:
 entry:
   description: 'Multiple currencies, transfers, exchanges, rankings and transaction records.'
   help: '/economy help View commands'
-  playerOnly: 'This command is only available in game.'
   menu: '/economy menu Open player menu'
   admin: '/economy admin Open administration'

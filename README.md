@@ -30,7 +30,7 @@
 
 ```
 錢包：各貨幣餘額
-├─ 轉帳：選線上玩家 → 金額＋貨幣 → 確認 → 結果訊息
+├─ 轉帳：選線上玩家或輸入離線玩家名稱 → 金額＋貨幣 → 確認 → 結果訊息
 ├─ 兌換：選貨幣組合 → 金額 → 確認 → 結果訊息
 ├─ 排行榜：選貨幣 → 分頁名次
 └─ 交易紀錄：自己的紀錄，分頁
@@ -38,7 +38,7 @@
 
 | 視窗 | 內容 |
 | --- | --- |
-| 選玩家 | 搜尋並選擇其他線上玩家 |
+| 選玩家 | 搜尋並選擇其他線上玩家，或輸入離線玩家名稱 |
 | 轉帳表單 | 輸入金額與貨幣，資料有誤時顯示原因 |
 | 轉帳確認 | 對象、金額、手續費、實付合計、轉後餘額；按取消或關閉視窗即取消 |
 | 兌換 | 只列有匯率的組合，表單顯示匯率與持有量，確認視窗顯示可得數量 |
@@ -55,13 +55,13 @@
 
 | 指令 | 說明 | 權限與預設 |
 | --- | --- | --- |
-| `/economy see [玩家] [貨幣]`、`/seemoney` | 同 `/balance`；不寫玩家看自己，console 需寫玩家 | 自己不限；看別人 `tokaEconomy.see`，預設 OP |
+| `/economy see [玩家] [貨幣]`、`/seemoney` | 同 `/balance`；不寫玩家看自己，console 需寫玩家 | 自己不限；看別人與 `/seemoney` 需要 `tokaEconomy.see`，預設 OP |
 | `/economy give <玩家> <金額> [貨幣]`、`/givemoney` | 給予 | `tokaEconomy.admin`，預設 OP |
 | `/economy take <玩家> <金額> [貨幣]`、`/takemoney` | 扣除 | `tokaEconomy.admin` |
 | `/economy set <玩家> <金額> [貨幣]`、`/setmoney` | 設定餘額，可設為 0 | `tokaEconomy.admin` |
 | `/economy ledger [玩家] [頁]` | 查詢交易紀錄，新的在前 | `tokaEconomy.admin` |
 | `/economy rates` | 列出匯率 | `tokaEconomy.admin` |
-| `/economy reload` | 重新讀取貨幣、手續費、匯率與清理設定 | `tokaEconomy.admin` |
+| `/economy reload` | 重新讀取貨幣、手續費、匯率、視窗、側欄、相容指令與清理設定，以及語系檔 | `tokaEconomy.admin` |
 | `/economy admin` | 開啟管理視窗 | `tokaEconomy.admin` |
 | `/economy vacuum` | 立即在背景清理過期的交易紀錄 | `tokaEconomy.admin` |
 | `/economy legacy list [頁]` | 列出尚未取回的舊名稱帳戶 | `tokaEconomy.admin` |
@@ -74,7 +74,7 @@
 
 | key | 預設 | 說明 |
 | --- | --- | --- |
-| `language` | `zh-TW` | 語系，需重啟 |
+| `language` | `zh-TW` | 語系；指令清單上的說明文字需重啟才會更換 |
 | `help-lines-per-page` | `8` | help 每頁行數 |
 | `top-lines-per-page` | `10` | 排行榜每頁行數 |
 | `window-items-per-page` | `10` | 視窗清單每頁預設項目數 |
@@ -82,7 +82,7 @@
 | `window-search-threshold` | `8` | 清單超過幾項才出現搜尋按鈕 |
 | `window-icons` | `true` | 按鈕是否顯示圖示 |
 | `window-rows-max` | `500` | 排行榜與交易紀錄視窗最多讀取的列數 |
-| `compat-commands` | `true` | 是否註冊 `/seemoney`、`/givemoney`、`/takemoney`、`/setmoney`，需重啟 |
+| `compat-commands` | `true` | 是否註冊 `/seemoney`、`/givemoney`、`/takemoney`、`/setmoney` |
 | `currencies.<代碼>` | `money`（主要）、`coin` | 代碼 `[a-z0-9]{2,16}`，建立後不可改；`primary` 恰好一種、`symbol`、`initial`（新帳戶起始額）、`fee-min`、`names`（語言對名稱，缺語言用 `language`，再缺用代碼） |
 | `fee.rate` | `1` | 轉帳手續費百分比 |
 | `fee.min` | `10` | 手續費最低額 |
@@ -90,6 +90,8 @@
 | `exchange.rates.<來源>.<目標>` | 空（不開放兌換） | 匯率，所得 = 金額 × 匯率，捨去 |
 | `ledger.keep-days` | `365` | 交易紀錄保留天數，0 不限 |
 | `ledger.max-rows` | `200000` | 交易紀錄最多筆數，0 不限 |
+| `sidebar.show` | `true` | 是否在 tokaDisplay 側欄顯示餘額 |
+| `plan.mode`、`plan.fields` | `auto`、`all` | 見「Plan 整合」 |
 
 手續費只在玩家對玩家的轉帳收取，系統加扣與兌換不收。實際費用 = max(最低額, 金額 × 費率) 無條件捨去，再套用規則折扣。
 
@@ -114,11 +116,11 @@
 
 ## 舊名稱帳戶 legacy
 
-舊帳戶以名稱識別，透過 `Economy.importLegacy` 匯入後保存在 `legacy` 資料集合，供玩家登入取回或由管理員指定。
+舊帳戶以名稱識別，透過 `Economy.importLegacy` 匯入後保存在 `legacy` 資料集合，由 tokaProfiles 確認後取回，或由管理員指定。
 
-- **自動取回**：玩家登入時，若有同名舊帳戶，名稱比對不分大小寫，且該 UUID 帳戶不存在或各貨幣餘額皆為 0，餘額併入該帳戶、刪除舊帳戶，並以 `legacy-claim` 寫入交易紀錄。取回時不再給新帳戶的起始餘額。
-- **有爭議就不動**：該帳戶已有餘額，或另一個 UUID 帳戶使用同樣的名稱時，保留舊帳戶並在後台 log 記一筆；管理員用 `/economy legacy claim` 決定。
-- 同名再次匯入會覆蓋；全部取回或刪除後不會再有新資料。登入時只查記憶體，不做磁碟存取。
+- **自動取回**：tokaProfiles 確認舊名稱屬於哪個帳戶時（啟動時也會補上先前已確認的），餘額加到該帳戶、刪除舊帳戶，並以 `legacy-claim` 寫入交易紀錄。名稱比對不分大小寫；帳戶原有的餘額保留。
+- **沒有 tokaProfiles 時不會自動取回**：只以名稱相同登入不會併入，由管理員用 `/economy legacy claim` 決定。
+- 同名再次匯入會覆蓋。
 
 ## API
 
@@ -137,6 +139,8 @@
 | `deposit(id, 貨幣, 金額, Cause)`、`withdraw(...)`、`set(UUID, ...)` | 加、扣、設定 |
 | `transfer(from, to, 貨幣, 金額, Cause)` | 玩家對玩家轉帳，含手續費（`Result.fee()`） |
 | `previewTransfer(from, to, 貨幣, 金額)` | 只算結果與手續費，不變更 |
+| `transferOnce(UUID from, UUID to, 貨幣, 金額, Cause, operationId)` | 不收手續費的轉帳，可用相同 operation ID 重試；回傳 Future，見「可重試的購地扣款與失敗補償」 |
+| `movements(UUID, 筆數)` | 帳戶最近的收支，新的在前，最多 500 筆 |
 | `exchange(id, 來源, 目標, 金額, Cause)`、`previewExchange(...)` | 兌換與預覽，所得在 `Result.received()` |
 | `importLegacy(String name, Map<String,Long> balances, Cause)` | 匯入舊名稱帳戶（同名覆蓋，可重複執行；0 的金額略過）；失敗為 `INVALID_NAME`、`UNKNOWN_CURRENCY`、`INVALID_AMOUNT`、`OVERFLOW` |
 | `legacyCount()` | 還沒被取回的舊帳戶數 |
@@ -144,7 +148,7 @@
 | `format(金額, 貨幣, 含符號)` | 千分位格式，如 `$12,345` |
 | `currencyName(貨幣, 語言)` | 貨幣名稱 |
 
-`Result(status, amount, fee, balance, received)` 的 `status` 為 `Status`：`OK`、`INVALID_AMOUNT`、`UNKNOWN_CURRENCY`、`NO_ACCOUNT`、`INSUFFICIENT_FUNDS`、`OVERFLOW`、`SAME_ACCOUNT`、`NO_RATE`、`INVALID_NAME`、`NO_LEGACY`、`UNAVAILABLE`。`Cause.of("原因代碼", "插件名")` 會寫進交易紀錄。轉帳由轉出方付「金額 + 手續費」，對方收到完整金額。
+`Result(status, amount, fee, balance, received)` 的 `status` 為 `Status`：`OK`、`INVALID_AMOUNT`、`UNKNOWN_CURRENCY`、`NO_ACCOUNT`、`INSUFFICIENT_FUNDS`、`OVERFLOW`、`SAME_ACCOUNT`、`NO_RATE`、`INVALID_NAME`、`NO_LEGACY`、`UNAVAILABLE`。`Cause.of("原因代碼", "插件名")` 會寫進交易紀錄；`transfer` 與 `exchange` 的原因固定為轉帳與兌換，只記錄插件名。轉帳由轉出方付「金額 + 手續費」，對方收到完整金額。
 
 ```java
 Result r = Economy.transfer(from, to, "money", 500, Cause.of("shop-buy", "myPlugin"));
@@ -189,7 +193,7 @@ Land 與 Economy 不是同一份原子交易。Land 仍須先保存交易 journa
 | 項目 | 用途 |
 | --- | --- |
 | tokaDisplay | 側邊欄顯示餘額 |
-| tokaProfiles | 舊名稱帳戶對應玩家 |
+| tokaProfiles | 確認舊名稱帳戶屬於哪位玩家 |
 | Plan | 統計展示 |
 
 jar 內已包含，不需另外安裝：tokaStorage（GPL-3.0）、tokaI18n（GPL-3.0）、Gson（Apache-2.0）、SnakeYAML（Apache-2.0）、SQLite JDBC（Apache-2.0）、SLF4J（MIT）。
@@ -256,5 +260,4 @@ Bundled libraries are listed in the Chinese section above. Java version: see `po
 `/economy` 顯示插件簡介與可用入口，`/economy help` 查看完整指令說明。
 `/economy menu` 開啟一般視窗，依原有功能權限提供操作。
 `/economy admin` 開啟管理視窗，需具備對應管理權限。
-原本由 `/economy menu` 開啟的管理視窗改由 `/economy admin` 開啟。
 後台使用文字指令；視窗需在遊戲內開啟。

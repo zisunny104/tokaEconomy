@@ -88,7 +88,6 @@ public final class Main extends PluginBase implements Listener {
         EconomyWindows.register(this);
         sidebar = new Sidebar(() -> service, messages);
         sidebarShow = Sidebar.show(getConfig().getAll());
-        planSettings = PlanSettings.parse(getConfig().getAll());
         refreshSuggestions();
         Economy.install(service, players);
         getServer().getPluginManager().registerEvents(this, this);
@@ -198,7 +197,6 @@ public final class Main extends PluginBase implements Listener {
         closePlan();
         if(planControl==null)planControl=new dev.toka.economy.plan.PlanControl(this,this::refreshPlan,()->{var ids=new java.util.HashSet<String>();ids.add("account");ids.add("totals");ids.add("top");service.currencies().forEach(code->ids.add("balance."+code));return ids;},(key,args)->messages.text(key,args),"economy");
         planSettings=PlanSettings.parse(getConfig().getAll());
-        cn.nukkit.plugin.Plugin plugin = getServer().getPluginManager().getPlugin("Plan");
         if (!planControl.shouldRegister()) return;
         try {
             PlanExtension extension = new PlanExtension(service, messages, planSettings);
@@ -297,7 +295,7 @@ public final class Main extends PluginBase implements Listener {
 
     // ---- commands -------------------------------------------------------------------------------------------------
 
-    /** A name that is not in plugin.yml: registered only when nobody else has it. */
+    /** A short name such as /money: registered only when nobody else has it. */
     private final class Extra extends Command {
         private final String action;
 
@@ -372,7 +370,7 @@ public final class Main extends PluginBase implements Listener {
             return;
         }
         if(planControl!=null && planControl.command(sender,args,PERM_ADMIN))return;
-        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+        if (args[0].equalsIgnoreCase("help")) {
             run(sender, "help", args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : new String[0]);
             return;
         }
@@ -427,7 +425,10 @@ public final class Main extends PluginBase implements Listener {
                 if (sender instanceof Player player) adminWindows.open(player);
                 else out.accept(List.of(Line.of("err.playerOnly")));
             }
-            case "top" -> out.accept(logic.top(args));
+            case "top" -> {
+                if (sender.hasPermission(PERM_TOP)) out.accept(logic.top(args));
+                else sender.sendMessage(messages.text("err.noPermission"));
+            }
             case "reload" -> reload(sender);
             case "vacuum" -> vacuum(sender);
             case "help" -> sendHelp(sender, "economy", args.length > 0 ? args[0] : null);
@@ -502,6 +503,7 @@ public final class Main extends PluginBase implements Listener {
                     registerExtraCommands(settings.compatCommands());
                     refreshSuggestions();
                     planSettings = loaded.plan();
+                    reloadConfig();
                     refreshSidebar();
                     refreshPlan();
                     sender.sendMessage(messages.text("ui.prefix") + messages.text("msg.reload.ok"));

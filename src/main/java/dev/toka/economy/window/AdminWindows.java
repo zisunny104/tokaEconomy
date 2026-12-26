@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** The admin window of /economy menu: give, take, set, see, ledger of a player, rates and reload. Everything runs through {@link CommandLogic}. */
+/** The admin window of /economy admin: give, take, set, see, ledger of a player, rates and reload. Everything runs through {@link CommandLogic}. */
 public final class AdminWindows {
     private static final String PERM_ADMIN = "tokaEconomy.admin";
     private static final String ICON_ADJUST = "textures/items/gold_ingot";

@@ -51,8 +51,7 @@ public final class Economy {
     }
 
     /**
-     * Name to account for an online player, a player tokaProfiles knows, or a player who has an account. Never reads
-     * the disk. Use {@link #resolveAsync} to include players the server only knows from its player files.
+     * Name to account for an online player or a player who has an account. Never reads the disk. Use {@link #resolveAsync} to include players the server only knows from its player files.
      */
     public static Optional<UUID> resolve(String name) {
         Players p = players;
@@ -205,8 +204,8 @@ public final class Economy {
     // ---- legacy names ---------------------------------------------------------------------------------------------
 
     /**
-     * Stores the balances of a name from the old (name based) system until that player joins; the balances then move to the
-     * player's account (ledger reason {@code legacy-claim}). A name that is already stored (any case) is replaced, so an
+     * Stores the balances of a name from the old (name based) system until tokaProfiles says whose name it was, or an
+     * administrator claims it; the balances are then added to that account (ledger reason {@code legacy-claim}). A name that is already stored (any case) is replaced, so an
      * import can run again. Amounts of 0 are left out. Fails with INVALID_NAME, UNKNOWN_CURRENCY or INVALID_AMOUNT (negative,
      * or nothing above 0). No ledger row is written until the name is claimed.
      */

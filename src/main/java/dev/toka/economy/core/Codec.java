@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Documents of the store. Accounts are "a&lt;uuid&gt;": uuid, name, balances (code to amount). Ledger rows are "l&lt;12 digit id&gt;".
+ * Documents of the store. Accounts are "a&lt;uuid&gt;": uuid, name, balances (code to amount), receipts. Ledger rows are "l&lt;12 digit id&gt;".
  * The legacy collection is the keys "legacy.n.&lt;lowercase name&gt;" (letters, digits, dot, dash, underscore) or
  * "legacy.h.&lt;hex of the lowercase name&gt;" (any other name): name, balances, source, time.
  */
@@ -15,7 +15,7 @@ public final class Codec {
     private Codec() {
     }
 
-    /** One account: uuid, last known name, balance per currency code. */
+    /** One account: uuid, last known name, balance per currency code, receipts of the payments that may be retried. */
     public static final class Account {
         public final UUID uuid;
         public String name;
